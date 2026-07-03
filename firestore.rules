@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net (Catch-all default deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Global Security Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin(db) {
+      return isSignedIn() && 
+        ('email' in request.auth.token) && (
+          request.auth.token.email.lower() == 'info@balajitransportcompany.in' ||
+          request.auth.token.email.lower() == 'sanskrityjaiswal0808@gmail.com' ||
+          request.auth.token.email.lower() == 'admin@balajitransportcompany.in' ||
+          (exists(/databases/$(db)/documents/adminSettings/credentials) && 
+           'email' in get(/databases/$(db)/documents/adminSettings/credentials).data &&
+           get(/databases/$(db)/documents/adminSettings/credentials).data.email.lower() == request.auth.token.email.lower())
+        );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Pillar 2: Entity Schemas & Type validations
+    function isValidService(data) {
+      return data.title is string && data.title.size() <= 200
+        && data.subtitle is string && data.subtitle.size() <= 400
+        && data.tag is string && data.tag.size() <= 100
+        && data.description is string && data.description.size() <= 2000
+        && data.specs is list
+        && data.highlight is string && data.highlight.size() <= 500
+        && data.imageUrl is string && data.imageUrl.size() <= 500;
+    }
+
+    // Services configurations and listings
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin(database) && isValidId(serviceId) && (request.method == 'delete' || isValidService(request.resource.data));
+    }
+
+    // Inquiries listings (Legacy fallback collection)
+    match /inquiries/{inquiryId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin(database);
+    }
+
+    // Leads listings (Primary real-time synced collections)
+    match /leads/{leadId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin(database);
+    }
+
+    // Admin credentials and general settings
+    match /adminSettings/{documentId} {
+      allow read: if true;
+      allow write: if isAdmin(database) || !exists(/databases/$(database)/documents/adminSettings/credentials);
+    }
+  }
+}

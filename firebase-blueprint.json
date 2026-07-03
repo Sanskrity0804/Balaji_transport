@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "Service": {
+      "title": "Service",
+      "description": "Logistics and shipping service details",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "tag": { "type": "string" },
+        "description": { "type": "string" },
+        "specs": { "type": "array" },
+        "highlight": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["title", "subtitle", "tag", "description"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer logistics and shipping booking inquiry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "fromCity": { "type": "string" },
+        "toCity": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string" },
+        "source": { "type": "string" },
+        "bookingId": { "type": "string" }
+      },
+      "required": ["name", "phone", "fromCity", "toCity"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Customer booking inquiry stored as a lead document",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "fromCity": { "type": "string" },
+        "toCity": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string" },
+        "source": { "type": "string" },
+        "bookingId": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "fromCity", "toCity", "submittedAt"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": "Service",
+      "description": "Logistics and transport services offered"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": "Inquiry",
+      "description": "Shipping bookings and contact requests logged"
+    },
+    "/leads/{leadId}": {
+      "schema": "Lead",
+      "description": "User submitted booking leads for transport services"
+    }
+  }
+}
